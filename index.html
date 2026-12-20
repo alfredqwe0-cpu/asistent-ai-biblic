@@ -1,0 +1,564 @@
+
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Asistent AI Biblic</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, Arial, sans-serif;
+  background: #131314;
+  color: #e8e8e8;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  padding: 17px;
+  background: #1c1d20;
+  border-bottom: 1px solid #333;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  font-weight: bold;
+  font-size: 17px;
+}
+
+.logo {
+  color: #80a7ff;
+  font-size: 23px;
+}
+
+.status {
+  font-size: 11px;
+  color: #75d69a;
+  font-weight: normal;
+  margin-left: 5px;
+}
+
+.chat-container {
+  flex: 1;
+  overflow-y: auto;
+  padding: 22px 15px;
+}
+
+.messages {
+  max-width: 850px;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.msg {
+  max-width: 88%;
+  padding: 14px 17px;
+  border-radius: 17px;
+  line-height: 1.65;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.user {
+  align-self: flex-end;
+  background: #315eb8;
+  color: white;
+  border-bottom-right-radius: 4px;
+}
+
+.ai {
+  align-self: flex-start;
+  background: #222327;
+  border: 1px solid #38393e;
+  border-bottom-left-radius: 4px;
+}
+
+.message-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  justify-content: flex-end;
+}
+
+.action-btn {
+  padding: 6px 12px;
+  font-size: 12px;
+  border-radius: 15px;
+  background: #42444b;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+.action-btn:hover {
+  background: #60636d;
+}
+
+.edit-area {
+  width: 100%;
+  min-height: 90px;
+  padding: 12px;
+  background: #292a2e;
+  border: 1px solid #7095f5;
+  border-radius: 12px;
+  color: white;
+  font: inherit;
+  resize: vertical;
+}
+
+.edit-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  justify-content: flex-end;
+}
+
+.save-btn {
+  background: #4b7bec;
+}
+
+.cancel-btn {
+  background: #55575e;
+}
+
+.sources {
+  margin-top: 15px;
+  padding-top: 10px;
+  border-top: 1px solid #444;
+  font-size: 13px;
+}
+
+.sources a {
+  display: block;
+  color: #91b4ff;
+  margin-top: 7px;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.note {
+  color: #9da2ac;
+  font-size: 11px;
+  margin-top: 10px;
+}
+
+.loading {
+  color: #aab9e8;
+  font-style: italic;
+}
+
+.input-area {
+  background: #1c1d20;
+  border-top: 1px solid #333;
+  padding: 15px;
+}
+
+.input-bar {
+  max-width: 850px;
+  margin: auto;
+  display: flex;
+  gap: 10px;
+}
+
+.input-bar input {
+  flex: 1;
+  min-width: 0;
+  padding: 14px 18px;
+  border-radius: 25px;
+  border: 1px solid #41434b;
+  background: #292a2e;
+  color: white;
+  outline: none;
+  font-size: 15px;
+}
+
+.input-bar input:focus {
+  border-color: #7095f5;
+}
+
+button {
+  padding: 12px 20px;
+  border-radius: 25px;
+  border: none;
+  background: #4b7bec;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  filter: brightness(1.15);
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
+.footer {
+  text-align: center;
+  font-size: 11px;
+  color: #858585;
+  padding: 7px;
+  background: #1c1d20;
+}
+
+@media(max-width: 550px) {
+  .msg {
+    max-width: 96%;
+  }
+
+  .header {
+    font-size: 14px;
+  }
+
+  .input-bar button {
+    padding: 12px 15px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+  <span class="logo">✝</span>
+  <span>
+    Asistent AI Biblic
+    <span class="status">● Gemini AI</span>
+  </span>
+</header>
+
+<main class="chat-container" id="chatContainer">
+  <div class="messages" id="messages">
+
+    <div class="msg ai">
+      Pace și bun venit!
+
+      Sunt Asistentul AI Biblic, bazat pe Gemini AI.
+
+      Pot să te ajut cu:
+      • Explicații biblice
+      • Personaje și evenimente biblice
+      • Capitole și versete
+      • Istoria creștinismului
+      • Interpretări biblice
+
+      Ce dorești să afli?
+    </div>
+
+  </div>
+</main>
+
+<section class="input-area">
+  <form class="input-bar" id="chatForm">
+    <input
+      id="userInput"
+      type="text"
+      placeholder="Întreabă ceva despre Biblie..."
+      autocomplete="off"
+      maxlength="3000"
+      required
+    >
+
+    <button id="sendButton" type="submit">
+      Trimite
+    </button>
+  </form>
+</section>
+
+<footer class="footer">
+  Asistent AI Biblic · Google Gemini
+</footer>
+
+<script>
+const messages = document.getElementById("messages");
+const chatContainer = document.getElementById("chatContainer");
+const input = document.getElementById("userInput");
+const sendButton = document.getElementById("sendButton");
+const chatForm = document.getElementById("chatForm");
+
+let history = [];
+let busy = false;
+
+function scrollBottom() {
+  chatContainer.scrollTop = chatContainer.scrollHeight;
+}
+
+function addMessage(text, sender) {
+  const div = document.createElement("div");
+  div.className = "msg " + sender;
+  div.textContent = text;
+  messages.appendChild(div);
+  scrollBottom();
+  return div;
+}
+
+function addSources(container, sources) {
+  if (!Array.isArray(sources) || !sources.length) return;
+
+  const section = document.createElement("div");
+  section.className = "sources";
+
+  const heading = document.createElement("strong");
+  heading.textContent = "Surse:";
+  section.appendChild(heading);
+
+  sources.forEach(source => {
+    try {
+      const url = new URL(source.url);
+
+      if (!["https:", "http:"].includes(url.protocol)) return;
+
+      const link = document.createElement("a");
+      link.href = url.href;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "↗ " + (source.title || url.hostname);
+
+      section.appendChild(link);
+    } catch {
+      // Ignoră sursele invalide.
+    }
+  });
+
+  container.appendChild(section);
+}
+
+function createUserMessage(question, index) {
+  const div = document.createElement("div");
+  div.className = "msg user";
+  div.dataset.questionIndex = index;
+
+  const text = document.createElement("div");
+  text.textContent = question;
+  div.appendChild(text);
+
+  const actions = document.createElement("div");
+  actions.className = "message-actions";
+
+  const editButton = document.createElement("button");
+  editButton.className = "action-btn";
+  editButton.textContent = "✏️ Editează";
+
+  editButton.addEventListener("click", () => {
+    editMessage(index);
+  });
+
+  actions.appendChild(editButton);
+  div.appendChild(actions);
+
+  messages.appendChild(div);
+  return div;
+}
+
+function renderHistory() {
+  messages.innerHTML = "";
+
+  const welcome = document.createElement("div");
+  welcome.className = "msg ai";
+  welcome.textContent =
+    "Pace și bun venit!\n\n" +
+    "Sunt Asistentul AI Biblic, bazat pe Gemini AI.\n\n" +
+    "Pot să te ajut cu:\n" +
+    "• Explicații biblice\n" +
+    "• Personaje și evenimente biblice\n" +
+    "• Capitole și versete\n" +
+    "• Istoria creștinismului\n" +
+    "• Interpretări biblice\n\n" +
+    "Ce dorești să afli?";
+
+  messages.appendChild(welcome);
+
+  for (let i = 0; i < history.length; i++) {
+    const item = history[i];
+
+    if (item.role === "user") {
+      createUserMessage(item.text, i);
+    } else if (item.role === "assistant") {
+      const answer = addMessage(item.text, "ai");
+      addSources(answer, item.sources || []);
+    }
+  }
+
+  scrollBottom();
+}
+
+function editMessage(index) {
+  if (busy) return;
+
+  const message = history[index];
+
+  if (!message || message.role !== "user") return;
+
+  const div = messages.querySelector(
+    `[data-question-index="${index}"]`
+  );
+
+  if (!div) return;
+
+  div.innerHTML = "";
+
+  const textarea = document.createElement("textarea");
+  textarea.className = "edit-area";
+  textarea.maxLength = 3000;
+  textarea.value = message.text;
+
+  const buttons = document.createElement("div");
+  buttons.className = "edit-buttons";
+
+  const cancel = document.createElement("button");
+  cancel.className = "cancel-btn";
+  cancel.textContent = "Anulează";
+
+  cancel.addEventListener("click", renderHistory);
+
+  const save = document.createElement("button");
+  save.className = "save-btn";
+  save.textContent = "Retrimite";
+
+  save.addEventListener("click", async () => {
+    const newQuestion = textarea.value.trim();
+
+    if (!newQuestion) {
+      alert("Scrie o întrebare înainte de a retrimite.");
+      return;
+    }
+
+    if (newQuestion === message.text) {
+      renderHistory();
+      return;
+    }
+
+    history = history.slice(0, index);
+    history.push({
+      role: "user",
+      text: newQuestion
+    });
+
+    renderHistory();
+
+    await generateAnswer(newQuestion);
+  });
+
+  buttons.appendChild(cancel);
+  buttons.appendChild(save);
+
+  div.appendChild(textarea);
+  div.appendChild(buttons);
+
+  textarea.focus();
+  scrollBottom();
+}
+
+async function generateAnswer(question) {
+  if (busy) return;
+
+  busy = true;
+  input.disabled = true;
+  sendButton.disabled = true;
+  sendButton.textContent = "...";
+
+  const loading = addMessage(
+    "Gemini pregătește răspunsul...",
+    "ai"
+  );
+
+  loading.classList.add("loading");
+
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        message: question,
+        history: history.slice(0, -1)
+      })
+    });
+
+    const data = await response.json();
+
+    loading.remove();
+
+    if (!response.ok || !data.success) {
+      addMessage(
+        data.error || "Nu am putut obține răspunsul.",
+        "ai"
+      );
+      return;
+    }
+
+    history.push({
+      role: "assistant",
+      text: data.answer,
+      sources: data.sources || []
+    });
+
+    renderHistory();
+
+    const answerDiv = messages.lastElementChild;
+
+    const note = document.createElement("div");
+    note.className = "note";
+    note.textContent = "Răspuns generat de Google Gemini.";
+
+    answerDiv.appendChild(note);
+
+    scrollBottom();
+
+  } catch (error) {
+    loading.remove();
+
+    addMessage(
+      "Nu mă pot conecta la server. Verifică dacă serverul Node.js este pornit.",
+      "ai"
+    );
+
+    console.error(error);
+
+  } finally {
+    busy = false;
+    input.disabled = false;
+    sendButton.disabled = false;
+    sendButton.textContent = "Trimite";
+    input.focus();
+  }
+}
+
+chatForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (busy) return;
+
+  const question = input.value.trim();
+
+  if (!question) return;
+
+  input.value = "";
+
+  history.push({
+    role: "user",
+    text: question
+  });
+
+  renderHistory();
+
+  await generateAnswer(question);
+});
+</script>
+
+</body>
+</html>
